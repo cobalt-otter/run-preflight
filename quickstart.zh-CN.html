@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>RunPreflight · 中文快速入门</title>
+<style>
+:root{--ink:#182d32;--muted:#4d6062;--paper:#f5f4ed;--card:#fffefa;--line:#ccd3ca;--teal:#005b51;--amber:#775006;--red:#932e27}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header,main,footer{max-width:1030px;margin:auto;padding-inline:clamp(20px,6vw,68px)}
+header{padding-top:48px;padding-bottom:34px;border-bottom:1px solid var(--line)}
+.brand{font:700 16px/1.4 ui-monospace,monospace;color:var(--teal)}
+h1{font-size:clamp(36px,6vw,66px);line-height:1.15;letter-spacing:-.045em;margin:12px 0}
+h2{font-size:clamp(23px,3.6vw,34px);line-height:1.35;letter-spacing:-.025em;margin:0 0 16px}
+p{margin:10px 0}header p{color:var(--muted);max-width:41em}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:22px}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+section{padding-block:30px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+code,kbd,pre,.state{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+code{font-size:.9em;overflow-wrap:anywhere}
+pre{font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;margin:15px 0;padding:16px 20px;border-radius:5px;background:#193734;color:#f5f6ee}
+pre code{font:inherit;color:inherit}
+.sample{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);padding:clamp(14px,3vw,26px);margin-top:20px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.92em}th,td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}th{font-size:.82em;color:var(--muted)}tr:last-child td{border:0}
+.state{font-size:.88em;font-weight:700}.ok{color:var(--teal)}.unk{color:var(--amber)}.bad{color:var(--red)}
+details{margin:14px 0;border:1px solid var(--line);padding:8px 14px;background:var(--card)}summary{cursor:pointer;font-weight:650}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px}dt{font-weight:700}dd{margin:0}
+footer{padding-block:20px 45px;font-size:.9em;color:var(--muted)}
+@media(max-width:560px){body{font-size:16px}header{padding-top:28px}th,td{padding:8px 4px}td:first-child{max-width:110px}.sample{padding:12px 8px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
+@media print{body{font-size:11pt;background:white}header,main,footer{max-width:none;padding-inline:0}nav{display:none}section{padding-block:12px}.sample,pre{break-inside:avoid}pre{background:#eee;color:#111}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand" lang="en">RunPreflight / v1.0.0</div>
+<h1>读懂你的开工回执</h1>
+<p>在让 AI 开始改代码前，先看清三件事：命令在哪个目录运行、它实际检查到了什么、哪些权限仍然缺证据。整个示例可离线运行。</p>
+<nav aria-label="教程目录"><a href="#start">启动工具</a><a href="#example">运行示例</a><a href="#mine">检查自己的项目</a><a href="#gate">设置必要条件</a></nav>
+</header>
+<main>
+<section id="start"><h2>启动工具</h2>
+<p>准备 Python 3.9 或更高版本。要查看本地 Git 状态，还需 Git 2.39 或更高版本。解压发布包 <code>run-preflight-1.0.0.zip</code>，在包含本页的目录打开终端。</p>
+<pre><code>python3 run-preflight.pyz --version</code></pre>
+<p>应看到 <code>run-preflight 1.0.0</code>。Windows 使用 <code>py -3</code> 代替 <code>python3</code>。从源码运行时，用 <code>run_preflight.py</code> 代替 <code>run-preflight.pyz</code>。无需安装 Python 包。</p>
+</section>
+<section id="example"><h2>运行一份合成示例</h2>
+<p>虚构任务 <code>demo-01</code> 申请了模型 <code>demo-model</code> 和推理强度 <code>high</code>。随包附带的 <code>examples/demo.json</code> 记录了这次运行返回的模型和 GitHub 查询结果。</p>
+<pre><code>python3 run-preflight.pyz --observations examples/demo.json --run-id demo-01 --github-repo example/demo --model demo-model --effort high --require model</code></pre>
+<div class="sample">
+<table><caption>合成示例中的四项结果</caption><thead><tr><th scope="col">检查项</th><th scope="col">状态</th><th scope="col">如何解读</th></tr></thead><tbody>
+<tr><td><code>model</code></td><td><span class="state ok">verified</span></td><td>观测中有实际返回的模型名，与请求一致。</td></tr>
+<tr><td><code>effort</code></td><td><span class="state unk">unknown</span></td><td>只知道申请了 high，运行记录缺少推理强度。</td></tr>
+<tr><td><code>goal</code></td><td><span class="state bad">blocked</span></td><td>观测明确记录了该次运行无法使用持久 Goal。</td></tr>
+<tr><td><code>local_push_auth</code></td><td><span class="state bad">blocked</span></td><td>历史本地推送缺少凭据。连接器可读仓库，是另一条证据。</td></tr>
+</tbody></table></div>
+<details><summary>查看本例的完整输入</summary>
+<pre><code>{
+  "schema_version": 1,
+  "run_id": "demo-01",
+  "codex": {
+    "runtime": {
+      "source": "codex_run_metadata",
+      "model": "demo-model"
+    },
+    "goal": {
+      "available": false
+    }
+  },
+  "github": {
+    "repository": "example/demo",
+    "visibility": "private",
+    "connector_account": {
+      "result": "observed",
+      "login": "example-user"
+    },
+    "connector_repository": "readable",
+    "local_push_auth": "missing_credentials"
+  }
+}</code></pre>
+</details>
+<p>输出中的 <code>supplied_</code> 表示信息来自你提供的记录。把命令中的 <code>--run-id demo-01</code> 改成 <code>--run-id demo-02</code> 再运行一次：模型会变为 <strong>unknown</strong>，必要条件失败，返回码变为 1。</p>
+</section>
+<section id="mine"><h2>检查自己的项目</h2>
+<p>在目标项目目录打开终端，把下面引号里的工具路径换成实际路径。<code>.</code> 表示当前目录。</p>
+<pre><code>python3 "/path/to/run-preflight.pyz" --target "." --expect-cwd "." --show-paths</code></pre>
+<dl><dt>进程与目录</dt><dd><code>cwd</code> 对照启动时的工作目录，<code>path</code> 检查目标目录，<code>read_capability</code> 实际尝试列举一个条目。<code>write_capability</code> 保留为未知。</dd>
+<dt>本地 Git</dt><dd><code>git_status</code> 汇报已跟踪文件和索引的 clean/dirty 状态。未跟踪文件和子模块工作树不在检查范围内。<code>git_remote</code> 只核实 origin 配置项存在。</dd>
+<dt>远端与模型</dt><dd>如有同次运行的脱敏记录，再提供 <code>--observations</code> 和对应标识。缺少返回字段时保留未知。观测文件限 32 KiB。</dd></dl>
+<p>默认隐藏本地路径。<code>--show-paths</code> 适合在本机核对目录，分享回执前请检查其中的路径和账号标识。</p>
+</section>
+<section id="gate"><h2>设置必要条件</h2>
+<p>把真正依赖的能力逐项列为 <code>--require</code>。例如，要求目标目录可访问、进程可以列举目录，并用 JSON 供脚本读取：</p>
+<pre><code>python3 run-preflight.pyz --target "." --format json --require path --require read_capability</code></pre>
+<dl><dt>返回码 0</dt><dd>回执有效，指定的必要条件已满足。未指定条件时，其他行仍可能是 blocked 或 unknown。</dd>
+<dt>返回码 1</dt><dd>至少一个必要条件未获验证。查看 JSON 的 <code>unmet</code> 和对应项的 <code>suggestion</code>。</dd>
+<dt>返回码 2</dt><dd>参数或输入文件有误。检查帮助、文件编码、必填字段和大小。</dd></dl>
+<details><summary>常见情况：仓库存在，但状态未知</summary><p>检查说明中的 Git 版本、工作树布局和限额。遇到链接工作树、配置包含文件、过滤器或分离索引时，工具可能跳过部分检查。保留未知可避免触发外部程序或刷新索引。实际写权限和推送认证需要相应操作的独立证据。</p></details>
+</section>
+</main><footer>RunPreflight · 本页可直接在浏览器打开、离线保存或打印。</footer>
+</body></html>

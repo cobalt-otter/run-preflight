@@ -1,0 +1,65 @@
+name: Verify and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the verified v1.0.0 assets"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.13"]
+        include:
+          - os: ubuntu-latest
+            python: "3.9"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - run: git --version
+      - run: python -B -m unittest discover -s tests -v
+      - run: python -B tools/build_release.py
+      - run: python -B dist/run-preflight.pyz --version
+      - run: python -B dist/run-preflight.pyz --run-id demo-01 --github-repo example/demo --observations examples/demo.json --model demo-model --require model
+
+  publish:
+    name: Publish v1.0.0
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'cobalt-otter/run-preflight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.13"
+      - run: python -B tools/build_release.py
+      - name: Publish checksummed archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "RunPreflight v1.0.0" \
+            --notes "Offline AI coding task preflight receipts. The ZIP includes the Chinese quickstart and a synthetic example. Verify the downloads with SHA256SUMS." \
+            dist/run-preflight.pyz dist/run-preflight-1.0.0.zip dist/SHA256SUMS

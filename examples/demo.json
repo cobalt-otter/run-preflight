@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "run_id": "demo-01",
+  "codex": {
+    "runtime": {
+      "source": "codex_run_metadata",
+      "model": "demo-model"
+    },
+    "goal": {
+      "available": false
+    }
+  },
+  "github": {
+    "repository": "example/demo",
+    "visibility": "private",
+    "connector_account": {
+      "result": "observed",
+      "login": "example-user"
+    },
+    "connector_repository": "readable",
+    "local_push_auth": "missing_credentials"
+  }
+}
