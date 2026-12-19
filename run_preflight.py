@@ -28,16 +28,23 @@ class Parser(argparse.ArgumentParser):
 
 def arguments(argv):
     parser = Parser(prog="run-preflight", description=__doc__, allow_abbrev=False)
+
+    def path_argument(value):
+        # Path("") becomes ".", which could silently verify the wrong directory.
+        if value == "":
+            parser.exit(2, "run-preflight: empty path. Supply a file or directory, or use '.' for the current directory.\n")
+        return Path(value)
+
     parser.add_argument("--version", action="version", version="%(prog)s " + VERSION)
-    parser.add_argument("--target", type=Path, default=Path("."),
+    parser.add_argument("--target", type=path_argument, default=Path("."),
                         help="directory to inspect (default: process working directory)")
-    parser.add_argument("--expect-cwd", type=Path, help="expected process working directory")
+    parser.add_argument("--expect-cwd", type=path_argument, help="expected process working directory")
     parser.add_argument("--show-paths", action="store_true", help="include resolved local paths in output")
     parser.add_argument("--model", help="requested model identifier")
     parser.add_argument("--effort", choices=EFFORTS, help="requested reasoning effort")
     parser.add_argument("--run-id", help="expected run identifier for supplied observations")
     parser.add_argument("--github-repo", metavar="OWNER/REPO", help="expected GitHub repository scope")
-    parser.add_argument("--observations", type=Path, help="explicit redacted v1 JSON observation file")
+    parser.add_argument("--observations", type=path_argument, help="explicit redacted v1 JSON observation file")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--require", choices=CHECKS, action="append", default=[], metavar="CHECK",
                         help="exit 1 unless this check is verified (repeatable): " + ", ".join(CHECKS))

@@ -174,11 +174,24 @@ class PreflightAcceptanceTests(unittest.TestCase):
             "user.email=fixture@example.invalid",
             "-c",
             "commit.gpgSign=false",
+            # Detached maintenance can mutate .git while fingerprint_tree reads it.
+            "-c",
+            "maintenance.auto=false",
             "commit",
             "--quiet",
             "-m",
             "Synthetic fixture",
         )
+
+    def test_empty_path_arguments_do_not_verify_the_current_directory(self):
+        for option in ("--target", "--expect-cwd", "--observations"):
+            with self.subTest(option=option):
+                result = self.cli(option, "", "--require", "path", "--require", "cwd", code=2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("empty path", result.stderr)
+                self.assertNotIn(str(self.repo), result.stderr)
+        self.assert_statuses(self.checks(), verified=("path", "cwd"))
+        self.assert_statuses(self.checks("--target", ".", "--expect-cwd", "."), verified=("path", "cwd"))
 
     def test_offline_empty_repository_receipt_with_no_credentials(self):
         audit_dir = self.fixture / "audit"
@@ -263,6 +276,17 @@ class PreflightAcceptanceTests(unittest.TestCase):
         checks = self.checks("--expect-cwd", str(self.repo), "--show-paths")
         for name in ("cwd", "path"):
             self.assertTrue(os.path.samefile(self.repo, checks[name]["observed"]))
+
+    def test_missing_expected_cwd_preserves_observed_path_only_on_request(self):
+        args = ("--expect-cwd", str(self.fixture / "missing"), "--require", "cwd")
+        hidden = self.checks(*args, code=1)["cwd"]
+        self.assertEqual(hidden["status"], "blocked")
+        self.assertNotIn("observed", hidden)
+
+        shown = self.checks(*args, "--show-paths", code=1)["cwd"]
+        self.assertEqual(shown["status"], "blocked")
+        self.assertIn("observed", shown)
+        self.assertTrue(os.path.samefile(self.repo, shown["observed"]))
 
     def test_bare_metadata_cannot_verify_a_worktree(self):
         target = self.fixture / "bare layout"

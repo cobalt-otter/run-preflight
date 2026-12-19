@@ -216,11 +216,11 @@ def inspect_local(target, expect_cwd, show_paths=False):
               "write_capability": finding("unknown", "read_only_policy",
                                          "No write operation was attempted.",
                                          "Consult an actual scoped write receipt if a task requires writes.")}
+    cwd = None
     try:
         cwd = Path.cwd()
         matches = expect_cwd is None or os.path.samefile(cwd, expect_cwd)
     except (OSError, ValueError):
-        cwd = None
         matches = False
     checks["cwd"] = finding("verified" if matches else "blocked", "process_cwd",
                             ("The process working directory matches the expectation." if expect_cwd
