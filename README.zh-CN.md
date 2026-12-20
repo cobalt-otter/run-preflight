@@ -32,4 +32,4 @@ python3 run-preflight.pyz --target "." --expect-cwd "." --format json
 
 观测文件上限为 32 KiB，只接受明确列出的脱敏字段。命令传入的运行标识与仓库名必须匹配，相关外部证据才会生效。提供者对观测的真实性和时效性负责。真实任务缺少该次执行的元数据时，模型或推理强度应保留为未知。
 
-[MIT 许可证](LICENSE) · [依赖说明](NOTICE.md) · [更新记录](CHANGELOG.md)
+[MITNC-1.0 许可证](LICENSE) · [依赖说明](NOTICE.md) · [更新记录](CHANGELOG.md)

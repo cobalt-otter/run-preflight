@@ -1,6 +1,6 @@
 # Dependencies and attribution
 
-RunPreflight's original code and documentation use the [MIT license](LICENSE). The downloadable archives contain only files from this repository.
+RunPreflight's original code and documentation use the [MITNC-1.0](LICENSE). The downloadable archives contain only files from this repository.
 
 | Component | Use | Distribution |
 | --- | --- | --- |

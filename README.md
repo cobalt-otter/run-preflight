@@ -56,4 +56,6 @@ On one arm64 Mac with Python 3.9.6 and Git 2.56.1, seven full CLI processes on t
 
 CI has Linux, macOS and Windows jobs. The build uses fixed archive metadata and produces a standalone Python zipapp, a ZIP with the guide and synthetic fixture, and `SHA256SUMS`. See [workflow runs](https://github.com/cobalt-otter/run-preflight/actions/workflows/verify.yml) for actual results.
 
-[MIT license](LICENSE) · [Dependency notices](NOTICE.md) · [Changelog](CHANGELOG.md)
+[MITNC-1.0](LICENSE) · [Dependency notices](NOTICE.md) · [Changelog](CHANGELOG.md)
+
+本分支中本项目有权授权的原创材料使用 [MITNC-1.0](LICENSE)。已发布的旧版、第三方组件和单独标注许可的快照，均保留各自的原许可。
