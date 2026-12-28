@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "run-preflight.pyz"
-BUNDLE_NAME = "run-preflight-1.0.0.zip"
+BUNDLE_NAME = "run-preflight-1.1.0.zip"
 
 
 def archive(contents):
