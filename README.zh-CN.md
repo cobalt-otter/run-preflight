@@ -24,6 +24,8 @@ python3 run-preflight.pyz --target "." --expect-cwd "." --format json
 
 `--target` 指定被检查目录。`--expect-cwd` 对照启动命令时的实际工作目录。默认隐藏本地路径；需要在自己的终端查看路径时，加 `--show-paths`。目录存在、实际列出目录条目、写入权限分别出现在独立行。写入和网络连通性保留为未知。
 
+新增 `--format markdown` 可输出适合 GitHub Actions Job Summary 的转义 Markdown 表格。注意：不加 `--require` 时退出码 0 只代表回执生成成功（Markdown 表头会明确标为 `REPORT ONLY`）；只有指定 `--require CHECK` 后才会在未满足门禁时返回 1。
+
 返回码 **0** 表示已正常生成回执。多次使用 `--require 检查名` 可设置必要条件；任一项未验证时返回 **1**。输入格式错误返回 **2**。要求 `git_status` 只表示已查到 Git 状态；请在详情中查看 clean 或 dirty。
 
 ## 范围与隐私

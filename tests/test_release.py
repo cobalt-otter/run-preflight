@@ -28,7 +28,7 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(data).hexdigest(), checksum)
                 self.assertEqual(data, (bins[1] / name).read_bytes())
             self.assertEqual(sums, (bins[1] / "SHA256SUMS").read_text(encoding="ascii"))
-            with zipfile.ZipFile(bins[0] / "run-preflight-1.0.0.zip") as bundle:
+            with zipfile.ZipFile(bins[0] / "run-preflight-1.1.0.zip") as bundle:
                 self.assertIsNone(bundle.testzip())
                 for name in bundle.namelist():
                     expected = (bins[0] if name.endswith(".pyz") else ROOT) / name

@@ -37,6 +37,8 @@ The example reports the model as **verified**, the requested effort as **unknown
 
 The default exit code is **0** for a valid receipt, including one with blocked checks. Use repeatable `--require CHECK` to exit **1** when any named check is unverified. Exit **2** means invalid arguments or observations. Requiring `git_status` verifies that Git reported status, including a dirty worktree. See `--help` for the full check list.
 
+Use `--format markdown` with GitHub Actions' `$GITHUB_STEP_SUMMARY` (for example `python3 run-preflight.pyz ... --format markdown >> "$GITHUB_STEP_SUMMARY"`) to render an escaped Markdown table. Add `--require` for a real gate; without it, the Markdown header explicitly labels the run `REPORT ONLY`.
+
 ## Inspection boundaries
 
 Use a local filesystem and a stable checkout. Git status excludes untracked files and submodule working trees, and includes staged gitlink changes. Repository configuration includes, worktree extensions and linked-worktree layouts are guarded. Configured filters, external drivers, and split indexes can leave status unknown. The CLI never invokes Git transport, credential helpers, Codex inference or a write test. It discards Git diagnostics and filenames. Git itself may read tracked content to determine status.

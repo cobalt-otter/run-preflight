@@ -13,7 +13,7 @@ from pathlib import Path
 from observations import EFFORTS, LABEL, REPOSITORY, evaluate
 from probe import inspect_local
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 CHECKS = ("process", "network", "cwd", "path", "read_capability", "write_capability",
           "git_repo", "git_status", "git_remote", "model", "effort", "goal",
           "remote_visibility", "connector_account", "connector_repository", "local_push_auth")
@@ -45,7 +45,7 @@ def arguments(argv):
     parser.add_argument("--run-id", help="expected run identifier for supplied observations")
     parser.add_argument("--github-repo", metavar="OWNER/REPO", help="expected GitHub repository scope")
     parser.add_argument("--observations", type=path_argument, help="explicit redacted v1 JSON observation file")
-    parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--format", choices=("text", "json", "markdown"), default="text")
     parser.add_argument("--require", choices=CHECKS, action="append", default=[], metavar="CHECK",
                         help="exit 1 unless this check is verified (repeatable): " + ", ".join(CHECKS))
     if len(argv) > 64 or any(len(arg) > 4096 for arg in argv):
@@ -80,6 +80,43 @@ def render_text(receipt):
         print("Gate = " + ("unmet" if receipt["unmet"] else "passed"))
 
 
+def _markdown_cell(value):
+    import html
+
+    if value is None:
+        text = "—"
+    elif isinstance(value, str):
+        text = value
+    else:
+        text = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    text = " ".join(text.replace("\r\n", "\n").replace("\r", "\n").splitlines())
+    text = text.replace("\\", "\\\\")
+    return html.escape(text, quote=True).replace("|", "\\|").replace("`", "&#96;")
+
+
+def render_markdown(receipt):
+    requested = receipt["requested"]
+    lines = [
+        "## RunPreflight " + _markdown_cell(VERSION) + " · offline receipt", "",
+        "- Requested model: `" + _markdown_cell(requested["model"] or "unspecified")
+        + "` · effort: `" + _markdown_cell(requested["effort"] or "unspecified") + "`",
+    ]
+    if receipt["required"]:
+        gate = "UNMET (" + ", ".join(_markdown_cell(k) for k in receipt["unmet"]) + ")" if receipt["unmet"] else "PASS"
+        lines.append("- Required gate: **" + gate + "** (required: "
+                     + ", ".join(_markdown_cell(k) for k in receipt["required"]) + ")")
+    else:
+        lines.append("- Required gate: **REPORT ONLY** — no `--require` supplied; exit 0 does not certify any check.")
+    lines.extend(["", "| Status | Check | Source | Detail | Observed |", "| --- | --- | --- | --- | --- |"])
+    for key in CHECKS:
+        item = receipt["checks"][key]
+        lines.append("| " + " | ".join((
+            _markdown_cell(item["status"].upper()), _markdown_cell(key), _markdown_cell(item["source"]),
+            _markdown_cell(item["detail"]), _markdown_cell(item["observed"]) if "observed" in item else "—",
+        )) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def main(argv=None):
     args = arguments(sys.argv[1:] if argv is None else argv)
     try:
@@ -98,6 +135,8 @@ def main(argv=None):
                "checks": checks, "required": required, "unmet": unmet}
     if args.format == "json":
         print(json.dumps(receipt, indent=2, ensure_ascii=True))
+    elif args.format == "markdown":
+        sys.stdout.write(render_markdown(receipt))
     else:
         render_text(receipt)
     return 1 if unmet else 0
